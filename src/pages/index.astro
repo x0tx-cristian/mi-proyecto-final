@@ -1,16 +1,41 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import { InteractiveCard } from '../components/InteractiveCard';
 
+const response = await fetch(`${Astro.url.origin}/api/messages`);
+const messages = await response.json();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Mi Proyecto Astro Completo">
+  <div class="space-y-8">
+    <header class="text-center">
+      <h1 class="text-5xl font-extrabold mb-2 bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">
+        Stack Completo: Astro en Vercel + Cloudflare
+      </h1>
+      <p class="text-lg text-gray-400">
+        Un proyecto de demostración con todo integrado.
+      </p>
+    </header>
+
+    <!--
+      ESTA LÍNEA ES CRUCIAL:
+      client:only='react' evita por completo que Astro toque este componente en el servidor.
+    -->
+    <InteractiveCard client:only="react" />
+
+    <div class="bg-gray-800 border border-gray-700 p-6 rounded-lg">
+       <h2 class="text-xl font-bold text-emerald-400 mb-4">
+         Mensajes desde Supabase (SSR)
+       </h2>
+       {messages && messages.length > 0 ? (
+         <ul class="list-disc list-inside space-y-2">
+           {messages.map((msg: { id: number; text: string }) => (
+             <li class="text-gray-300">{msg.text}</li>
+           ))}
+         </ul>
+       ) : (
+         <p class="text-gray-500">No se pudieron cargar los mensajes.</p>
+       )}
+    </div>
+  </div>
+</Layout>
